@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipes | Bake It!</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Bake It!</h1>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="recipes.html">Recipes</a>
+            <a href="recipes.html#saved">Saved Recipes</a>
+            <a href="about.html">About</a>
+        </nav>
+    </header>
+    <main>
+        <section id="recipes">
+            <h2>Explore Recipes</h2>
+            <input type="text" id="searchInput"
+                placeholder="Search for a dessert...">
+            <div id="recipeContainer"></div>
+        </section>
+        <section id="recipeDetails" style="display: none;">
+            <h2>Recipe Details</h2>
+            <div id="recipeDetailsContainer"></div>
+        </section>
+        <section id="saved">
+            <h2>My Saved Recipes</h2>
+            <p>Keep track of your favorite desserts and
+                mark recipes as completed once you've made them.</p>
+            <div id="savedRecipeContainer"></div>
+        </section>
+    </main>
+    <footer>
+        <p> Bake It! | INST377 Final Project</p>
+    </footer>
+</body>
+</html>

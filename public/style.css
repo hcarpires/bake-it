@@ -1,0 +1,127 @@
+body {
+    background-color: #fffaf5;
+    font-family: 'Times New Roman', serif;
+    color: #51382e;
+    margin: 0;
+}
+header {
+    background-color: #f8dce3;
+    padding: 20px;
+    text-align: center;
+}
+header h1 {
+    margin: 0;
+    font-size: 36px;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+}
+nav {
+    background-color: #b85c78;
+    padding: 10px;
+    text-align: center;
+}
+nav a {
+    color: #fffaf5;
+    text-decoration: none;
+    margin: 0 20px;
+    font-size: 18px;
+}
+nav a:hover {
+    color: #f8dce3;
+}
+#home {
+    text-align: center;
+    padding: 50px 20px;
+    background-color: #fce8e8;
+}
+#home h2 {
+    font-size: 28px;
+    margin-bottom: 20px;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+}
+#home p {
+    font-size: 18px;
+    line-height: 1.6;
+    max-width: 600px;
+    margin: 0 auto;
+}
+#home a {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 20px;
+    background-color: #b85c78;
+    color: #fffaf5;
+    text-decoration: none;
+    border-radius: 5px;
+}
+#home a:hover {
+    background-color: #99465f;
+}
+section {
+    padding: 30px;
+}
+section h2 {
+    font-size: 28px;
+    margin-bottom: 20px;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+}
+#searchInput {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    font-size: 16px;
+    margin-bottom: 20px;
+    border: 1px solid #b85c78;
+    border-radius: 5px;
+}
+#recipeContainer, #savedRecipeContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+}
+
+.recipe-card {
+    background-color: white;
+    border: 1px solid #f8dce3;
+    border-radius: 10px;
+    width: 20%;
+    text-align: center;
+    padding: 10px;
+}
+.recipe-card img {
+    width: 100%;
+    border-radius: 10px;
+}
+button {
+    background-color: #b85c78;
+    color: #fffaf5;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px;
+    margin: 5px;
+}
+button:hover {
+    background-color: #99465f;
+}
+#recipeDetailsContainer {
+    background-color: white;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+#recipeDetailsContainer img {
+    width: 30%;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+#saved {
+    background-color: #fdf0e8;
+}
+footer {
+    background-color: #f8dce3;
+    padding: 20px;
+    text-align: center;
+    font-size: 14px;
+}

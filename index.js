@@ -1,7 +1,6 @@
 const express = require('express');
 const bodyParser = require('body-parser');
 const supabaseClient = require('@supabase/supabase-js');
-const { isValidStateAbbreviation } = require('usa-state-validator');
 const dotenv = require('dotenv');
 
 const app = express();
@@ -13,70 +12,111 @@ app.use(express.static(__dirname + '/public'));
 
 // Initialize Supabase Client
 const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_KEY;
+const supabaseKey = process.env.SUPABASE_SECRET_KEY;
 const supabase = supabaseClient.createClient(supabaseUrl, supabaseKey);
 
 app.get('/', (req, res) => {
-  res.sendFile('public/Customers.html', { root: __dirname });
+  res.sendFile('public/index.html', { root: __dirname });
 });
 
-app.get('/customers', async (req, res) => {
-  console.log('Attempting to get all Customers');
+app.get('/api/recipes', async (req, res) => {
+  try {
+   const response = await fetch('https://www.themealdb.com/api/json/v1/1/filter.php?c=Dessert');
+    if (!response.ok) {
+      throw new Error('Recipe API request failed');
+    }
 
-  const { data, error } = await supabase.from('customer').select();
 
+  const data = await response.json();
+  res.json(data.meals || []);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: 'An error occurred when attempting to retrieve recipes' });
+  }
+});
+app.get('/api/recipes/:id', async (req, res) => {
+  try {
+    const response = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${encodeURIComponent(req.params.id)}`
+);
+if (!response.ok) {
+      throw new Error('Recipe API request failed');
+    }
+    const data = await response.json();
+    if (!data.meals || !data.meals.length) {
+      return res.status(404).json({ message: 'Recipe not found' });
+    }
+    res.json(data.meals[0]);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: 'An error occurred when attempting to retrieve the recipe' });
+  }
+});
+app.get('/api/saved-recipes', async (req, res) => {
+  const { data, error } = await supabase.from('saved_recipes').select();
   if (error) {
-    console.log(`Error: ${JSON.stringify(error)}`);
-    res.statusCode = 500;
-    res.json({
-      message: 'An error occurred when attempting to retrieve your data',
-    });
+    console.log(error);
+    res.status(500).json({ message: 'An error occurred when attempting to retrieve saved recipes' });
   } else {
-    console.log(`Recieved Data: ${JSON.stringify(data)}`);
     res.json(data);
   }
 });
-
-app.post('/customer', async (req, res) => {
-  console.log('Attempting to add Customer');
-  console.log(`Request: ${JSON.stringify(req.body)}`);
-
-  const firstName = req.body.firstName;
-  const lastName = req.body.lastName;
-  const state = req.body.state;
-
-  if (!isValidStateAbbreviation(state)) {
-    console.log(`State: ${state} is Invalid`);
-    res.statusCode = 400;
-    res.json({
-      message: `${state} is not a valid 2 Letter Abbreviation for a state`,
-    });
-    return;
+app.post('/api/saved-recipes', async (req, res) => {
+  const { recipe_id, recipe_name, recipe_image } = req.body;
+  if (
+    typeof recipe_id !== 'string' ||
+    typeof recipe_name !== 'string' ||
+    !recipe_id.trim() ||
+    !recipe_name.trim()
+  ) {
+    return res.status(400).json({ message: 'Recipe ID and name are required and must be non-empty strings' });
   }
+  
+  const { data, error } = await supabase.from('saved_recipes').insert([
+    {
+      recipe_id: recipe_id,
+      recipe_name: recipe_name,
+      recipe_image: recipe_image,
+      completed: false,
+    },
+  ]).select();
+  
+  if (error) {
+    console.log(error);
+    res.status(500).json({ message: 'An error occurred when attempting to save the recipe' });
+  } else {
+    res.status(201).json(data);
+  }
+});
 
+app.patch('/api/saved-recipes/:id', async (req, res) => {
+  if (typeof req.body.completed !== 'boolean') {
+    return res.status(400).json({ message: 'Completed status must be true or false' });
+  }
   const { data, error } = await supabase
-    .from('customer')
-    .insert([
-      {
-        customer_first_name: firstName,
-        customer_last_name: lastName,
-        customer_state: state,
-      },
-    ])
+    .from('saved_recipes')
+    .update({ completed: req.body.completed })
+    .eq('recipe_id', req.params.id)
     .select();
-
   if (error) {
-    console.log(`Error: ${JSON.stringify(error)}`);
-    res.statusCode = 500;
-    res.json({
-      message: 'An error occurred when attempting to save your data',
-    });
+    console.log(error);
+    res.status(500).json({ message: 'An error occurred when attempting to update the recipe' });
   } else {
-    console.log(`Saved Data: ${JSON.stringify(data)}`);
     res.json(data);
   }
 });
 
-app.listen(port, () => {
-  console.log(`App is available on port: ${port}`);
+app.delete('/api/saved-recipes/:id', async (req, res) => {
+  const { error } = await supabase.from('saved_recipes').delete().eq('recipe_id', req.params.id);
+  if (error) {
+    console.log(error);
+    res.status(500).json({ message: 'An error occurred when attempting to delete the recipe' });
+  } else {
+    res.json({ message: 'Recipe deleted successfully' });
+  }
 });
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`Server is running on http://localhost:${port}`);
+  });
+}     
+module.exports = app;
