@@ -106,14 +106,13 @@ async function saveRecipe(recipe) {
     })
         .then((result) => {
             if (result.ok) {
-                alert('Recipe saved!');
+            Swal.fire('Recipe saved!', 'Added to your saved recipes on ' + dayjs().format('MMMM D, YYYY'), 'success');
                 loadSavedRecipes();
             } else {
-                alert('Unable to save recipe.');
+            Swal.fire('Error!', 'Unable to save recipe.', 'error');
             }
         });
 }
-
 async function loadSavedRecipes() {
     await fetch('/api/saved-recipes')
         .then((result) => result.json())

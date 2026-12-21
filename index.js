@@ -79,7 +79,6 @@ app.post('/api/saved-recipes', async (req, res) => {
       completed: false,
     },
   ]).select();
-  
   if (error) {
     console.log(error);
     res.status(500).json({ message: 'An error occurred when attempting to save the recipe' });
@@ -87,7 +86,6 @@ app.post('/api/saved-recipes', async (req, res) => {
     res.status(201).json(data);
   }
 });
-
 app.patch('/api/saved-recipes/:id', async (req, res) => {
   if (typeof req.body.completed !== 'boolean') {
     return res.status(400).json({ message: 'Completed status must be true or false' });
@@ -104,7 +102,6 @@ app.patch('/api/saved-recipes/:id', async (req, res) => {
     res.json(data);
   }
 });
-
 app.delete('/api/saved-recipes/:id', async (req, res) => {
   const { error } = await supabase.from('saved_recipes').delete().eq('recipe_id', req.params.id);
   if (error) {
